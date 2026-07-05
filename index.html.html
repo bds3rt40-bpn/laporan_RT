@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Keuangan RT Forest Hill BDS 3</title>
+    <!-- Tailwind CSS for styling (makes it mobile-friendly and easy to edit) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for drawing graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Define custom color palette based on logo colors for aesthetic consistency -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'fh-forest': '#4A7A3A', // Pine trees / Main text
+                        'fh-deep': '#2A4B29',   // Houses
+                        'fh-orange': '#F97316', // Number 3
+                        'fh-brown': '#6F4E37',  // Hill
+                        'fh-bg': '#F1F5F1'     // Lighter background
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-fh-bg p-4 md:p-8 font-sans">
+
+    <div class="max-w-7xl mx-auto space-y-6">
+        
+        <!-- 1. HEADER: Logo, Title, and Dynamic Subtitle -->
+        <!-- This header flexes on larger screens and stacks on mobile. The border color uses the forest green. -->
+        <div class="bg-white p-6 rounded-lg shadow-md flex flex-col md:flex-row items-center gap-6 border-b-4 border-fh-forest">
+            <!-- Include the provided image as the header logo -->
+            <img src="Untitled design.png" alt="Logo RT Forest Hill" class="w-24 h-auto md:w-32">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold text-fh-deep">Laporan keuangan RT. 40 Forest Hill BDS 3</h1>
+                <!-- This subtitle will be dynamically updated by JavaScript based on the month filter -->
+                <p id="dynamicMonthSubtitle" class="text-xl md:text-2xl font-semibold text-fh-orange mt-1">Januari 2026</p>
+            </div>
+        </div>
+        
+        <!-- 2. BALANCES: Total, Cash, and Rekening -->
+        <!-- Background colors now refer to logo colors: Deep Green, Brown, Orange -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-fh-deep text-white p-6 rounded-lg shadow-md">
+                <h2 class="text-sm uppercase tracking-wide">Total Saldo Kas</h2>
+                <p class="text-3xl font-bold mt-2" id="saldo-total">Rp 0</p>
+            </div>
+            <div class="bg-fh-brown text-white p-6 rounded-lg shadow-md">
+                <h2 class="text-sm uppercase tracking-wide">Saldo Cash (Tunai)</h2>
+                <p class="text-3xl font-bold mt-2" id="saldo-cash">Rp 0</p>
+            </div>
+            <div class="bg-fh-orange text-white p-6 rounded-lg shadow-md">
+                <h2 class="text-sm uppercase tracking-wide">Saldo Rekening (Bank)</h2>
+                <p class="text-3xl font-bold mt-2" id="saldo-rekening">Rp 0</p>
+            </div>
+        </div>
+
+        <!-- 3. FILTER: Month Dropdown -->
+        <div class="bg-white p-4 rounded-lg shadow-md flex items-center space-x-4 border border-fh-forest">
+            <label for="monthFilter" class="font-semibold text-fh-forest">Pilih Bulan:</label>
+            <select id="monthFilter" class="border p-2 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-fh-forest" onchange="updateDashboard()">
+                <option value="Januari">Januari 2026</option>
+                <option value="Februari">Februari 2026</option>
+            </select>
+        </div>
+
+        <!-- 4. CURRENT MONTH SUMMARY & HOUSE PAYMENT ANALYSIS -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Pemasukan Border uses Forest Green -->
+            <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-fh-forest">
+                <h3 class="text-fh-deep text-sm">Pemasukan Bulan Ini</h3>
+                <p class="text-2xl font-bold text-gray-800" id="current-income">Rp 0</p>
+            </div>
+            <!-- Pengeluaran Border remains reddish for semantic warning, but more integrated with Orange -->
+            <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-red-600">
+                <h3 class="text-fh-deep text-sm">Pengeluaran Bulan Ini</h3>
+                <p class="text-2xl font-bold text-gray-800" id="current-expense">Rp 0</p>
+            </div>
+            <!-- House Payment Analysis border uses Orange -->
+            <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-fh-orange flex flex-col justify-between">
+                <h3 class="text-fh-deep text-sm">Analisis Iuran Bulanan</h3>
+                <div class="mt-2 space-y-1">
+                    <!-- New data points: Paid / Total, Percentage -->
+                    <p class="text-xl font-bold text-gray-800"><span id="houses-paid">0</span> / <span id="houses-total">0</span> <span class="text-sm font-medium text-gray-600">Rumah Lunas</span></p>
+                    <p class="text-2xl font-black text-fh-orange" id="payment-percentage">0%</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. CHARTS & PROGRAM KERJA -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Income Chart -->
+            <div class="bg-white p-4 rounded-lg shadow-md border border-gray-100">
+                <h3 class="text-lg font-semibold mb-4 text-center text-fh-deep">Pemasukan per Kategori</h3>
+                <canvas id="incomeChart"></canvas>
+            </div>
+            <!-- Expense Chart -->
+            <div class="bg-white p-4 rounded-lg shadow-md border border-gray-100">
+                <h3 class="text-lg font-semibold mb-4 text-center text-fh-deep">Pengeluaran per Kategori</h3>
+                <canvas id="expenseChart"></canvas>
+            </div>
+            <!-- Program Kerja List -->
+            <div class="bg-white p-4 rounded-lg shadow-md border border-gray-100">
+                <h3 class="text-lg font-semibold mb-4 text-center text-fh-deep">Pengeluaran Program Kerja</h3>
+                <ul id="program-kerja-list" class="divide-y divide-gray-200">
+                    <!-- List items will be injected by JavaScript -->
+                </ul>
+            </div>
+        </div>
+
+        <!-- 6. TRANSACTION TABLE -->
+        <div class="bg-white p-6 rounded-lg shadow-md overflow-x-auto border border-fh-forest">
+            <h3 class="text-xl font-bold mb-4 text-fh-deep">Tabel Transaksi Bulan Ini</h3>
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-fh-forest text-white uppercase text-sm leading-normal">
+                        <th class="py-3 px-6 border-b border-fh-forest">Tanggal</th>
+                        <th class="py-3 px-6 border-b border-fh-forest">Kategori</th>
+                        <th class="py-3 px-6 border-b border-fh-forest">Keterangan</th>
+                        <th class="py-3 px-6 border-b border-fh-forest text-right">Nilai (Rp)</th>
+                    </tr>
+                </thead>
+                <tbody id="transaction-table-body" class="text-gray-700 text-sm font-light">
+                    <!-- Table rows will be injected by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- 1. MOCK DATA UPDATED ---
+        // Added 'totalRegistered' key for house payment analysis, assumed 60 for consistency.
+        const database = {
+            global: {
+                saldoTotal: 15500000,
+                saldoCash: 3500000,
+                saldoRekening: 12000000
+            },
+            months: {
+                "Januari": {
+                    summary: { income: 5000000, expense: 3200000, housesPaid: 45, totalRegistered: 60 },
+                    incomeCategories: { "Iuran Warga": 4500000, "Donasi": 500000 },
+                    expenseCategories: { "Keamanan": 1500000, "Kebersihan": 1000000, "Program Kerja": 700000 },
+                    programKerja: [
+                        { name: "Perbaikan Gapura", amount: 500000 },
+                        { name: "Konsumsi Rapat", amount: 200000 }
+                    ],
+                    transactions: [
+                        { date: "05-Jan-2026", category: "Iuran Warga", remark: "Kolektif RT 40", amount: 4500000 },
+                        { date: "10-Jan-2026", category: "Keamanan", remark: "Gaji Satpam", amount: -1500000 },
+                        { date: "15-Jan-2026", category: "Program Kerja", remark: "Perbaikan Gapura", amount: -500000 }
+                    ]
+                },
+                "Februari": {
+                    summary: { income: 4800000, expense: 2500000, housesPaid: 42, totalRegistered: 60 },
+                    incomeCategories: { "Iuran Warga": 4200000, "Sewa Tenda": 600000 },
+                    expenseCategories: { "Keamanan": 1500000, "Kebersihan": 1000000 },
+                    programKerja: [
+                        { name: "Kerja Bakti", amount: 0 }
+                    ],
+                    transactions: [
+                        { date: "02-Feb-2026", category: "Sewa Tenda", remark: "Pak Budi Nikahan", amount: 600000 },
+                        { date: "10-Feb-2026", category: "Keamanan", remark: "Gaji Satpam", amount: -1500000 },
+                        { date: "12-Feb-2026", category: "Iuran Warga", remark: "Kolektif RT 40", amount: 4200000 }
+                    ]
+                }
+            }
+        };
+
+        // --- 2. HELPER FUNCTIONS ---
+        // Function to format numbers into Rupiah currency (e.g., 1000000 -> Rp 1.000.000)
+        function formatRupiah(number) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+        }
+
+        // Variables to hold our chart instances so we can destroy and redraw them when the month changes
+        let incomeChartInstance = null;
+        let expenseChartInstance = null;
+
+        // --- 3. MAIN UPDATE FUNCTION ---
+        // This function runs when the page loads, and whenever the Dropdown is changed.
+        function updateDashboard() {
+            const selectedMonth = document.getElementById("monthFilter").value;
+            const data = database.months[selectedMonth];
+
+            // 1. Update dynamic header subtitle
+            document.getElementById("dynamicMonthSubtitle").innerText = selectedMonth + " 2026";
+
+            // 2. Update Global Balances (Usually static)
+            document.getElementById("saldo-total").innerText = formatRupiah(database.global.saldoTotal);
+            document.getElementById("saldo-cash").innerText = formatRupiah(database.global.saldoCash);
+            document.getElementById("saldo-rekening").innerText = formatRupiah(database.global.saldoRekening);
+
+            // 3. Update Current Month Summary Cards
+            document.getElementById("current-income").innerText = formatRupiah(data.summary.income);
+            document.getElementById("current-expense").innerText = formatRupiah(data.summary.expense);
+            
+            // 4. Update House Payment Analysis Card
+            const paid = data.summary.housesPaid;
+            const total = data.summary.totalRegistered;
+            // Calculate percentage, handling division by zero for flexibility
+            const percentage = total > 0 ? ((paid / total) * 100).toFixed(0) + '%' : '0%';
+            document.getElementById("houses-paid").innerText = paid;
+            document.getElementById("houses-total").innerText = total;
+            document.getElementById("payment-percentage").innerText = percentage;
+
+            // 5. Update Program Kerja List
+            const programListContainer = document.getElementById("program-kerja-list");
+            programListContainer.innerHTML = ""; // Clear old list
+            data.programKerja.forEach(item => {
+                programListContainer.innerHTML += `
+                    <li class="py-3 flex justify-between items-center">
+                        <span class="text-sm font-medium text-fh-forest">${item.name}</span>
+                        <span class="text-sm font-bold text-fh-orange">${formatRupiah(item.amount)}</span>
+                    </li>`;
+            });
+
+            // 6. Update Transaction Table
+            const tableBody = document.getElementById("transaction-table-body");
+            tableBody.innerHTML = ""; // Clear old rows
+            data.transactions.forEach(trx => {
+                // Determine text color based on positive (income) or negative (expense)
+                const amountColor = trx.amount > 0 ? 'text-fh-forest font-bold' : 'text-fh-orange font-bold';
+                tableBody.innerHTML += `
+                    <tr class="border-b border-gray-100 hover:bg-fh-bg">
+                        <td class="py-3 px-6">${trx.date}</td>
+                        <td class="py-3 px-6 font-medium text-fh-deep">${trx.category}</td>
+                        <td class="py-3 px-6 text-fh-forest">${trx.remark}</td>
+                        <td class="py-3 px-6 text-right ${amountColor}">${formatRupiah(trx.amount)}</td>
+                    </tr>`;
+            });
+
+            // 7. Update Charts
+            drawCharts(data.incomeCategories, data.expenseCategories);
+        }
+
+        // --- 4. CHART DRAWING FUNCTION (Updated Colors) ---
+        function drawCharts(incomeData, expenseData) {
+            // If charts already exist, destroy them before drawing new ones
+            if (incomeChartInstance) incomeChartInstance.destroy();
+            if (expenseChartInstance) expenseChartInstance.destroy();
+
+            // Setup common chart options
+            const chartOptions = {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#4A7A3A', // fh-forest color
+                            font: { size: 12, family: 'sans-serif' }
+                        }
+                    }
+                }
+            };
+
+            // Define thematic colors based on logo: Forest, Orange, Deep, Brown
+            const incomePalette = ['#4A7A3A', '#F97316', '#2A4B29', '#6F4E37'];
+            const expensePalette = ['#F97316', '#2A4B29', '#6F4E37', '#4A7A3A'];
+
+            // Prepare Data for Income Chart
+            const ctxIncome = document.getElementById('incomeChart').getContext('2d');
+            incomeChartInstance = new Chart(ctxIncome, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(incomeData),
+                    datasets: [{
+                        data: Object.values(incomeData),
+                        backgroundColor: incomePalette,
+                        borderWidth: 1,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: chartOptions
+            });
+
+            // Prepare Data for Expense Chart
+            const ctxExpense = document.getElementById('expenseChart').getContext('2d');
+            expenseChartInstance = new Chart(ctxExpense, {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(expenseData),
+                    datasets: [{
+                        data: Object.values(expenseData),
+                        backgroundColor: expensePalette,
+                        borderWidth: 1,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: chartOptions
+            });
+        }
+
+        // --- 5. INITIALIZE ---
+        // Run once when the page opens
+        window.onload = updateDashboard;
+    </script>
+</body>
+</html>
