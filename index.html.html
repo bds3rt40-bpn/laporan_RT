@@ -33,27 +33,27 @@
         <!-- This header flexes on larger screens and stacks on mobile. The border color uses the forest green. -->
         <div class="bg-white p-6 rounded-lg shadow-md flex flex-col md:flex-row items-center gap-6 border-b-4 border-fh-forest">
             <!-- Include the provided image as the header logo -->
-            <img src="Untitled design.png" alt="Logo RT Forest Hill" class="w-24 h-auto md:w-32">
+            <img src="Untitled design.png" alt="Logo RT Forest Hill" class="w-32 h-auto md:w-48">
             <div>
-                <h1 class="text-2xl md:text-3xl font-bold text-fh-deep">Laporan keuangan RT. 40 Forest Hill BDS 3</h1>
+                <h1 class="text-5xl md:text-7xl font-bold text-fh-deep">LAPORAN KEUANGAN <br> RT. 40 Forest Hill BDS 3</h1>
                 <!-- This subtitle will be dynamically updated by JavaScript based on the month filter -->
-                <p id="dynamicMonthSubtitle" class="text-xl md:text-2xl font-semibold text-fh-orange mt-1">Januari 2026</p>
+                <p id="dynamicMonthSubtitle" class="text-2xl md:text-3xl font-bold text-fh-orange mt-1">Januari 2026</p>
             </div>
         </div>
         
         <!-- 2. BALANCES: Total, Cash, and Rekening -->
         <!-- Background colors now refer to logo colors: Deep Green, Brown, Orange -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="bg-fh-deep text-white p-6 rounded-lg shadow-md">
-                <h2 class="text-sm uppercase tracking-wide">Total Saldo Kas</h2>
+            <div class="bg-fh-deep text-whitep-6 rounded-lg shadow-md">
+                <h2 class="text-lg  font-bold uppercase  tracking-wide">Total Saldo Kas</h2>
                 <p class="text-3xl font-bold mt-2" id="saldo-total">Rp 0</p>
             </div>
             <div class="bg-fh-brown text-white p-6 rounded-lg shadow-md">
-                <h2 class="text-sm uppercase tracking-wide">Saldo Cash (Tunai)</h2>
+                <h2 class="text-lg  font-bold uppercase tracking-wide">Saldo Cash (Tunai)</h2>
                 <p class="text-3xl font-bold mt-2" id="saldo-cash">Rp 0</p>
             </div>
             <div class="bg-fh-orange text-white p-6 rounded-lg shadow-md">
-                <h2 class="text-sm uppercase tracking-wide">Saldo Rekening (Bank)</h2>
+                <h2 class="text-lg  font-bold uppercase tracking-wide">Saldo Rekening (Bank)</h2>
                 <p class="text-3xl font-bold mt-2" id="saldo-rekening">Rp 0</p>
             </div>
         </div>
@@ -61,9 +61,9 @@
         <!-- 3. FILTER: Month Dropdown -->
         <div class="bg-white p-4 rounded-lg shadow-md flex items-center space-x-4 border border-fh-forest">
             <label for="monthFilter" class="font-semibold text-fh-forest">Pilih Bulan:</label>
-            <select id="monthFilter" class="border p-2 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-fh-forest" onchange="updateDashboard()">
-                <option value="Januari">Januari 2026</option>
-                <option value="Februari">Februari 2026</option>
+            <select id="monthFilter" class="border p-2 rounded-md bg-white font-bold focus:outline-none focus:ring-2 focus:ring-fh-forest" onchange="updateDashboard()">
+                <option value="Januari" >Januari 2026</option>
+                <option value="Februari" selected>Februari 2026</option>
             </select>
         </div>
 
@@ -71,17 +71,17 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <!-- Pemasukan Border uses Forest Green -->
             <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-fh-forest">
-                <h3 class="text-fh-deep text-sm">Pemasukan Bulan Ini</h3>
+                <h3 class="text-fh-deep text-lg font-semibold">Pemasukan Bulan Ini</h3>
                 <p class="text-2xl font-bold text-gray-800" id="current-income">Rp 0</p>
             </div>
             <!-- Pengeluaran Border remains reddish for semantic warning, but more integrated with Orange -->
             <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-red-600">
-                <h3 class="text-fh-deep text-sm">Pengeluaran Bulan Ini</h3>
+                <h3 class="text-fh-deep text-lg font-semibold">Pengeluaran Bulan Ini</h3>
                 <p class="text-2xl font-bold text-gray-800" id="current-expense">Rp 0</p>
             </div>
             <!-- House Payment Analysis border uses Orange -->
             <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-fh-orange flex flex-col justify-between">
-                <h3 class="text-fh-deep text-sm">Analisis Iuran Bulanan</h3>
+                <h3 class="text-fh-deep text-lg font-semibold">Analisis Iuran Bulanan</h3>
                 <div class="mt-2 space-y-1">
                     <!-- New data points: Paid / Total, Percentage -->
                     <p class="text-xl font-bold text-gray-800"><span id="houses-paid">0</span> / <span id="houses-total">0</span> <span class="text-sm font-medium text-gray-600">Rumah Lunas</span></p>
